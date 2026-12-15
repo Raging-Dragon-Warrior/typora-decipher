@@ -36,26 +36,6 @@ Typora 1.14.18（Windows x64）试用期常驻补丁：让试用保持 15 天、
 
 `typora-setup-x64.exe` 与 `Typora分享包.zip` **不进 git**（>100 MB 会被 GitHub 拒收），放在 Releases 附件里。
 
-## 原理（为什么改的是松散文件而不是 app.asar）
-
-- Typora 1.14.18 启动时对 `resources\app.asar` 与 `page-dist` 做完整性校验，改动会触发 `Integrity check failed` 直接退出；`resources\window.html`、`resources\appsrc\window\quiet.js` 不在校验范围。
-- 试用期由两份安装日期决定：`HKCU\Software\Typora\IDate` 与 `%APPDATA%\Typora\profile.data`（hex 编码 JSON 的 `_iD` 字段），Typora 取较旧者。守护每 3~15 秒把两份刷成当天，Typora 退出瞬间也会立即回写。
-- 试用弹窗是标题为 `License Info` 的独立顶层窗口，守护枚举顶层窗口后发送 `WM_CLOSE` 关闭；界面角标由 `quiet.js` 的 MutationObserver 清除。
-- 守护双自启入口：启动文件夹 `TyporaTrialGuard.vbs` + `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\TyporaTrialGuard`，互斥锁保证单实例。
-
-## 维护者：发布步骤
-
-```bash
-cd typora-github
-git init -b main
-git add .
-git commit -m "Initial: Typora 1.14.18 trial guard patch"
-git remote add origin https://github.com/<USER>/typora-decipher.git
-git push -u origin main
-```
-
-然后在 GitHub 网页：`Releases → Draft a new release`，Tag 填 `v1.14.18`，把 `Typora分享包.zip` 作为附件上传（Release 附件单文件上限 2 GiB，109 MB 没问题），发布即可。
-
 ## 已知限制
 
 - 仅 Windows 10/11 x64，免管理员权限。
